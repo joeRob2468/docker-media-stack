@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-18
+
+### Changes
+- `env/shelfmark.env`: `CUSTOM_DNS: system`. Fixes `{"error":"OIDC login failed"}`: the default `auto` had switched all of Shelfmark to public DNS over HTTPS after failed lookups/downloads, so `auth.example.com` resolved to the public IP (self-signed certificate from inside the LAN) instead of Traefik's Docker alias. Shelfmark no longer fails over to other DNS providers.
+
 ## 2026-11-13
 
 ### Changes
