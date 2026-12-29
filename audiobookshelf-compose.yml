@@ -25,6 +25,8 @@ services:
       - ofelia.job-exec.clean-metadata.schedule=0 30 3 * * *
       - ofelia.job-exec.clean-metadata.command=sh -c "cat /scripts/admin-key.js /scripts/clean-metadata.js | node - --apply"
       - ofelia.job-exec.clean-metadata.no-overlap=true
+      # Ofelia's default is nobody, which can't write Audiobookshelf's database
+      - ofelia.job-exec.clean-metadata.user=${PUID}:${PGID}
     depends_on:
       traefik:
         condition: service_healthy

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-29
+
+### Changes
+- `audiobookshelf-compose.yml`: the nightly `clean-metadata` job runs as `PUID:PGID`. Ofelia runs exec jobs as `nobody` by default, so every run failed with `SQLITE_READONLY`.
+
 ## 2026-12-18
 
 ### Changes
