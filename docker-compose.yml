@@ -13,13 +13,44 @@ secrets:
     file: ./secrets/gluetun-auth-config.secret
 
 services:
+  socket-proxy:
+    # See more: https://github.com/wollomatic/socket-proxy
+    # Traefik's only way to reach Docker: it can list and watch containers, nothing else
+    image: wollomatic/socket-proxy:1
+    container_name: socket-proxy
+    restart: always
+    # Root without capabilities: owns the socket, so no host-specific docker group ID is needed
+    user: "0:0"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    command:
+      - -listenip=0.0.0.0
+      - -allowfrom=traefik
+      # Exact paths: a looser containers/.* also allows reading logs and copying files out of containers
+      - -allowGET=(/v1\.[0-9]+)?/(version|events|containers/json|containers/[a-zA-Z0-9_.-]+/json)
+      - -allowHEAD=/_ping
+      - -allowhealthcheck
+    networks:
+      - docker-proxy
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    healthcheck:
+      test: ["CMD", "./healthcheck"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
   traefik:
-    image: traefik
+    image: traefik:v3
     container_name: traefik
     restart: always
     command:
       - --log.level=INFO
       - --providers.docker=true
+      - --providers.docker.endpoint=tcp://socket-proxy:2375
       - --providers.docker.exposedbydefault=false
       - --api.dashboard=false
       - --serversTransport.insecureSkipVerify=true
@@ -56,8 +87,12 @@ services:
           - auth.${DOMAIN}
         # Fixed so qBittorrent can skip its own login for requests via Traefik (already passed Authentik)
         ipv4_address: 172.18.255.250
+      docker-proxy:
+    # No "restart: true": Traefik reconnects by itself when the proxy comes back
+    depends_on:
+      socket-proxy:
+        condition: service_healthy
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
       - letsencrypt:/letsencrypt
     labels:
       # DockMon holds proxies back from auto-update by default; let traefik update like the rest
@@ -107,6 +142,11 @@ networks:
     name: media_network
     driver: bridge
     attachable: true
+  # Only Traefik and its Docker socket proxy; no internet
+  docker-proxy:
+    name: docker_proxy
+    driver: bridge
+    internal: true
 
 volumes:
   letsencrypt: # Traefik Lets Encrypt certs.

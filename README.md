@@ -11,6 +11,7 @@ Hostnames in this README use `example.com` as a placeholder; replace it with you
 | Service | URL | Compose file | Notes |
 |---|---|---|---|
 | 🌐 Traefik | — | `docker-compose.yml` | Reverse proxy, Let's Encrypt wildcard cert via Cloudflare DNS challenge |
+| 🧱 Socket proxy | — | `docker-compose.yml` | Traefik's read-only access to Docker, on a network only the two share |
 | 🔒 Gluetun | — | `docker-compose.yml` | PIA OpenVPN (CA Toronto, port forwarding). HTTP proxy `gluetun:8888` for Shelfmark |
 | ⬇️ qBittorrent | `bittorrent.` | `bittorrent-compose.yml` | In Gluetun's network |
 | 🔄 Port Forwarder | — | `bittorrent-compose.yml` | Copies Gluetun's forwarded port into qBittorrent |
@@ -319,6 +320,7 @@ Shelfmark ──AA / libgen / bypasser──▶ gluetun:8888 HTTP proxy ──�
 - Updating one service in Gluetun's network: `docker compose up -d --no-deps <service>`. Without `--no-deps`, Compose also recreates Gluetun whenever its config or a newer pulled image differs, leaving the other Gluetun-network containers without internet (fix with the command above).
 - Gluetun is pinned to stable `v3` releases and updated by the server, not DockMon (`com.dockmon.update.policy=warn`; updating it alone cuts off its dependents). A weekly job from punchwizard-infra (`punchwizard-gluetun-update.timer`, Sundays 05:30) pulls `v3`, recreates the group with the command above, checks the VPN, the forwarded port and Sonarr's internet, and rolls back if any fail. The result shows on the server's login message. Run it now: `sudo systemctl start punchwizard-gluetun-update`.
 - Gluetun picks PIA servers by region (`SERVER_REGIONS` in `env/gluetun.env`: CA Ontario, CA Montreal; all passed a port-forwarding test 2026-10-14). Don't pin `SERVER_NAMES`: PIA renames servers, and Gluetun won't start if a pinned name leaves its list.
+- Traefik finds services through `socket-proxy`, which only lets it list and watch containers. New services need nothing extra, just the usual `traefik.*` labels. If every site answers 404, check `docker logs socket-proxy` and `docker logs traefik`; Traefik reconnects by itself once the proxy is back.
 - Authentik is pinned to a version tag; upgrade one minor version at a time.
 - Files mounted one by one (`shelfmark/start.sh`, `shelfmark/postprocess.py`) keep pointing at the old file after `git pull`; `docker restart shelfmark` picks up the new one.
 - Scheduled jobs: the `ofelia` container (`scheduler-compose.yml`) runs commands inside other containers on a schedule set by labels on the target service. Current jobs (output: `docker logs ofelia`):
