@@ -103,8 +103,9 @@ services:
         restart: true
 
   byparr:
-    # See more: https://docs.linuxserver.io/images/docker-prowlarr
-    image: ghcr.io/datahub-local/byparr:main
+    # See more: https://github.com/ThePhaseless/Byparr
+    # Major version pinned, so nightly updates can't bring breaking changes
+    image: ghcr.io/thephaseless/byparr:3
     container_name: byparr
     restart: always
     network_mode: service:gluetun
