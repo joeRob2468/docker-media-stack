@@ -4,7 +4,7 @@
 
 ### Changes
 - `docker-compose.yml`: Traefik reaches Docker through `socket-proxy` instead of mounting the Docker socket, so a compromised Traefik can't control the server's containers. Only listing, inspecting and watching containers is allowed.
-- `docker-compose.yml`: Traefik follows `traefik:v3` instead of `latest`, so nightly updates can't bring a new major version.
+- `docker-compose.yml`: Traefik follows `traefik:v3` (3.8.3) instead of `latest`, so an update can't bring a new major version.
 - `arr-compose.yml`: Byparr from the original project, `ghcr.io/thephaseless/byparr:3` (3.1.1), instead of `ghcr.io/datahub-local/byparr:main`. That fork was archived in September 2025, so its Chromium stopped getting security fixes. Same port and API, no Prowlarr change; it now drives Firefox.
 - `audiobookshelf-compose.yml`: the nightly `clean-metadata` job runs as `PUID:PGID`. Ofelia runs exec jobs as `nobody` by default, so every run failed with `SQLITE_READONLY`.
 
