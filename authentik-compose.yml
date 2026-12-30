@@ -57,7 +57,7 @@ services:
 
   authentik-server:
     # Pinned: authentik upgrades must go one minor version at a time
-    image: ghcr.io/goauthentik/server:2026.8.3
+    image: ghcr.io/goauthentik/server:2026.11.1
     container_name: authentik-server
     restart: always
     command: server
@@ -90,7 +90,7 @@ services:
         restart: true
 
   authentik-worker:
-    image: ghcr.io/goauthentik/server:2026.8.3
+    image: ghcr.io/goauthentik/server:2026.11.1
     container_name: authentik-worker
     restart: always
     # Wrapper: AUTHENTIK_BOOTSTRAP_* can't use file://, so export it from the secret (only read on first start)
