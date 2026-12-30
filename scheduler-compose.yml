@@ -1,10 +1,10 @@
 ---
 services:
   ofelia:
-    # See more: https://github.com/netresearch/ofelia
+    # See more: https://github.com/lufox-digital/ofelia
     # Runs scheduled jobs inside other containers. Jobs are labels on the target service
     # (ofelia.job-exec.<name>.schedule/command), so each schedule lives next to its service.
-    image: ghcr.io/netresearch/ofelia:latest
+    image: ghcr.io/lufox-digital/ofelia:2
     container_name: ofelia
     restart: always
     # Labels only, no config file

@@ -3,6 +3,7 @@
 ## 2026-12-29
 
 ### Changes
+- `scheduler-compose.yml`: Ofelia 1.0.2 → 2, from `ghcr.io/lufox-digital/ofelia` (the company was renamed). The old image name gets no more updates and may pass to another owner.
 - `authentik-compose.yml`: Authentik 2026.8.3 → 2026.11.1. Base URL is now required (already set under System → Settings).
 - `docker-compose.yml`: Traefik reaches Docker through `socket-proxy` instead of mounting the Docker socket, so a compromised Traefik can't control the server's containers. Only listing, inspecting and watching containers is allowed.
 - `docker-compose.yml`: Traefik follows `traefik:v3` (3.8.3) instead of `latest`, so an update can't bring a new major version.
